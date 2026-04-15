@@ -1,0 +1,432 @@
+import React, { useState, useMemo, useEffect } from 'react';
+import { 
+  Music, 
+  Users, 
+  Search, 
+  TrendingUp, 
+  Star, 
+  DollarSign, 
+  Zap, 
+  BookOpen,
+  ChevronRight,
+  Info,
+  Globe,
+  Radio,
+  Trophy,
+  Heart
+} from 'lucide-react';
+
+// --- 常量數據 ---
+const AGENCIES = [
+  { id: 'big4', name: '四大經紀公司 (HYBE/SM/JYP/YG)', bonus: 1.5, budget: 100, desc: '極高曝光度，預算充足，但分成較低。' },
+  { id: 'mid', name: '中型經紀公司', bonus: 1.1, budget: 60, desc: '資源均衡，有機會打造黑馬。' },
+  { id: 'small', name: '小型經紀公司', bonus: 0.8, budget: 20, desc: '挑戰難度極高，依賴概念創新。' },
+];
+
+const CONCEPTS = [
+  { id: 'girl-crush', name: 'Girl Crush (帥氣強勢)', trend: 95, color: 'from-pink-600 to-purple-700' },
+  { id: 'y2k', name: 'Y2K (復古千禧)', trend: 90, color: 'from-blue-400 to-green-400' },
+  { id: 'elegant', name: 'Elegant (優雅華麗)', trend: 70, color: 'from-yellow-200 to-yellow-500' },
+  { id: 'cute', name: 'Refreshing (清爽元氣)', trend: 85, color: 'from-cyan-400 to-blue-500' },
+  { id: 'experimental', name: 'Experimental (實驗性)', trend: 60, color: 'from-gray-700 to-black' },
+];
+
+const DICTIONARY = [
+  { term: '本命 (Bias)', definition: '團體中最喜歡的一位成員。' },
+  { term: '一位 (First Win)', definition: '在音樂節目（如 Music Bank）中獲得當週冠軍，是衡量人氣的重要指標。' },
+  { term: '忙內 (Maknae)', definition: '團體中中年紀最小的成員。' },
+  { term: '回歸 (Comeback)', definition: '藝人結束休息期，帶著全新音樂作品重新開始宣傳活動。' },
+  { term: '大賞 (Daesang)', definition: '年末音樂頒獎典禮中的最高榮譽，如年度藝人、年度專輯。' },
+  { term: '門面 (Visual)', definition: '團體中公認外貌最出眾、負責代表團體形象的成員。' },
+  { term: '直拍 (Fancam)', definition: '由粉絲或官方單獨拍攝某一位成員在表演中的全程影像。' },
+  { term: '結尾妖精 (Ending Fairy)', definition: '表演結束後，攝影機會給予特定成員數秒的特寫畫面。' },
+  { term: '私生飯 (Sasaeng)', definition: '侵入藝人私生活，進行跟蹤、偷拍等行為的極端粉絲。' },
+  { term: '全能藝人 (All-rounder)', definition: '歌唱、舞蹈、饒舌、綜藝感皆在水準之上的藝人。' },
+];
+
+const GENS = [
+  { gen: '1代', years: '1996-2004', groups: 'H.O.T, S.E.S, Shinhwa', focus: '韓流起源、電視媒體' },
+  { gen: '2代', years: '2005-2011', groups: 'BigBang, SNSD, Super Junior', focus: '亞洲擴張、YouTube 興起' },
+  { gen: '3代', years: '2012-2017', groups: 'BTS, TWICE, EXO, BLACKPINK', focus: '全球化、社群媒體互動' },
+  { gen: '4代', years: '2018-2022', groups: 'IVE, NewJeans, Stray Kids', focus: '數位原生、強烈概念化' },
+  { gen: '5代', years: '2023+', groups: 'RIIZE, ZEROBASEONE, KISS OF LIFE', focus: '短影音優先、個性化發展' },
+];
+
+const App = () => {
+  const [activeTab, setActiveTab] = useState('planner');
+  
+  // 企劃器狀態
+  const [groupName, setGroupName] = useState('');
+  const [selectedAgency, setSelectedAgency] = useState(AGENCIES[1]);
+  const [selectedConcept, setSelectedConcept] = useState(CONCEPTS[0]);
+  const [memberCount, setMemberCount] = useState(5);
+  const [marketingSpend, setMarketingSpend] = useState(30);
+  const [result, setResult] = useState(null);
+  const [isSimulating, setIsSimulating] = useState(false);
+
+  // 百科狀態
+  const [searchTerm, setSearchTerm] = useState('');
+  const filteredDict = useMemo(() => 
+    DICTIONARY.filter(item => 
+      item.term.toLowerCase().includes(searchTerm.toLowerCase()) || 
+      item.definition.includes(searchTerm)
+    ), [searchTerm]
+  );
+
+  const calculateSuccess = () => {
+    if (!groupName) return;
+    setIsSimulating(true);
+    
+    // 模擬計算過程延遲
+    setTimeout(() => {
+      const baseScore = selectedConcept.trend;
+      const agencyMultiplier = selectedAgency.bonus;
+      const marketingEffect = (marketingSpend / 100) * 40;
+      const balancePenalty = Math.abs(5 - memberCount) * 1.5;
+      
+      const totalScore = Math.min(100, Math.floor((baseScore + marketingEffect - balancePenalty) * agencyMultiplier));
+      
+      const physicalSales = Math.floor(totalScore * selectedAgency.bonus * 15000);
+      const digitalScore = Math.floor(totalScore * 2.5);
+      
+      let rank = 'F';
+      let title = '默默無聞';
+      if (totalScore > 95) { rank = 'S+'; title = '傳奇巨星 (Global Legend)'; }
+      else if (totalScore > 85) { rank = 'S'; title = '世界級天團'; }
+      else if (totalScore > 75) { rank = 'A'; title = '一線大勢團體'; }
+      else if (totalScore > 60) { rank = 'B'; title = '二線人氣團體'; }
+      else if (totalScore > 40) { rank = 'C'; title = '穩定營運中'; }
+      else { rank = 'D'; title = '生存危機'; }
+
+      setResult({ 
+        score: totalScore, 
+        rank, 
+        title, 
+        sales: physicalSales.toLocaleString(), 
+        digital: digitalScore.toLocaleString() 
+      });
+      setIsSimulating(false);
+    }, 1500);
+  };
+
+  return (
+    <div className="min-h-screen bg-[#0f111a] text-slate-100 font-sans p-4 md:p-8 selection:bg-pink-500/30">
+      {/* 導航欄 */}
+      <header className="max-w-6xl mx-auto mb-10 border-b border-slate-800 pb-8">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div>
+            <h1 className="text-4xl font-black tracking-tighter bg-clip-text text-transparent bg-gradient-to-r from-pink-500 via-purple-400 to-cyan-400 mb-2">
+              K-POP IDOL EMPIRE 2.0
+            </h1>
+            <p className="text-slate-400 flex items-center gap-2">
+              <Globe size={14} /> 產業級管理模擬與知識平台
+            </p>
+          </div>
+          
+          <nav className="flex bg-slate-900/50 p-1 rounded-2xl border border-slate-800 backdrop-blur-sm">
+            {[
+              { id: 'planner', icon: Zap, label: '製作企劃' },
+              { id: 'wiki', icon: BookOpen, label: '百科術語' },
+              { id: 'insights', icon: TrendingUp, label: '市場分析' }
+            ].map((tab) => (
+              <button 
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={`px-5 py-2.5 rounded-xl flex items-center gap-2 text-sm font-medium transition-all ${activeTab === tab.id ? 'bg-gradient-to-r from-pink-600 to-purple-600 text-white shadow-lg' : 'text-slate-400 hover:text-white hover:bg-slate-800'}`}
+              >
+                <tab.icon size={16} /> {tab.label}
+              </button>
+            ))}
+          </nav>
+        </div>
+      </header>
+
+      <main className="max-w-6xl mx-auto">
+        {/* Tab 1: Planner */}
+        {activeTab === 'planner' && (
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            {/* 左側：輸入表單 */}
+            <div className="lg:col-span-2 space-y-6">
+              <div className="bg-slate-900/50 border border-slate-800 rounded-3xl p-8 backdrop-blur-md">
+                <h2 className="text-xl font-bold mb-8 flex items-center gap-3">
+                  <div className="p-2 bg-pink-500/20 rounded-lg"><Music size={20} className="text-pink-500" /></div>
+                  出道與回歸企劃書
+                </h2>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                  {/* 第一欄 */}
+                  <div className="space-y-6">
+                    <div>
+                      <label className="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-3">1. 團體名稱</label>
+                      <input 
+                        type="text" 
+                        value={groupName}
+                        onChange={(e) => setGroupName(e.target.value)}
+                        placeholder="輸入團體名稱..."
+                        className="w-full bg-slate-950 border border-slate-800 rounded-2xl px-5 py-4 focus:ring-2 focus:ring-pink-500/50 outline-none transition-all placeholder:text-slate-700"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-3">2. 所屬公司</label>
+                      <div className="space-y-2">
+                        {AGENCIES.map(a => (
+                          <button
+                            key={a.id}
+                            onClick={() => setSelectedAgency(a)}
+                            className={`w-full p-4 rounded-2xl border text-left transition-all ${selectedAgency.id === a.id ? 'border-pink-500 bg-pink-500/5 ring-1 ring-pink-500' : 'border-slate-800 bg-slate-950 hover:bg-slate-900'}`}
+                          >
+                            <div className="font-bold text-sm mb-1">{a.name}</div>
+                            <div className="text-xs text-slate-500">{a.desc}</div>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* 第二欄 */}
+                  <div className="space-y-6">
+                    <div>
+                      <label className="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-3">3. 核心概念 (Concept)</label>
+                      <div className="grid grid-cols-2 gap-3">
+                        {CONCEPTS.map(c => (
+                          <button
+                            key={c.id}
+                            onClick={() => setSelectedConcept(c)}
+                            className={`p-3 rounded-2xl border transition-all text-left group ${selectedConcept.id === c.id ? 'border-purple-500 bg-purple-500/5' : 'border-slate-800 bg-slate-950 hover:border-slate-700'}`}
+                          >
+                            <div className={`w-8 h-1 rounded-full bg-gradient-to-r ${c.color} mb-3 group-hover:scale-x-110 transition-transform origin-left`}></div>
+                            <div className="text-xs font-bold">{c.name}</div>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div>
+                      <div className="flex justify-between mb-3">
+                        <label className="text-xs font-bold text-slate-500 uppercase tracking-widest">4. 成員人數: {memberCount}</label>
+                      </div>
+                      <input 
+                        type="range" min="1" max="13" step="1"
+                        value={memberCount}
+                        onChange={(e) => setMemberCount(parseInt(e.target.value))}
+                        className="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-pink-500"
+                      />
+                    </div>
+
+                    <div>
+                      <div className="flex justify-between mb-3">
+                        <label className="text-xs font-bold text-slate-500 uppercase tracking-widest">5. 行銷預算投報: {marketingSpend}%</label>
+                      </div>
+                      <input 
+                        type="range" min="0" max="100" step="5"
+                        value={marketingSpend}
+                        onChange={(e) => setMarketingSpend(parseInt(e.target.value))}
+                        className="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-purple-500"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <button 
+                  disabled={!groupName || isSimulating}
+                  onClick={calculateSuccess}
+                  className="w-full mt-10 bg-gradient-to-r from-pink-600 via-purple-600 to-indigo-600 hover:opacity-90 disabled:opacity-30 text-white font-black py-5 rounded-2xl shadow-2xl shadow-purple-900/40 transform transition active:scale-[0.98] flex items-center justify-center gap-3"
+                >
+                  {isSimulating ? (
+                    <div className="flex gap-1">
+                      <div className="w-2 h-2 bg-white rounded-full animate-bounce"></div>
+                      <div className="w-2 h-2 bg-white rounded-full animate-bounce [animation-delay:-.3s]"></div>
+                      <div className="w-2 h-2 bg-white rounded-full animate-bounce [animation-delay:-.5s]"></div>
+                    </div>
+                  ) : (
+                    <>啟動製作流程 <Zap size={20} fill="currentColor" /></>
+                  )}
+                </button>
+              </div>
+            </div>
+
+            {/* 右側：結果展示 */}
+            <div className="space-y-6">
+              {result ? (
+                <div className="bg-slate-900 border border-pink-500/20 rounded-3xl p-8 relative overflow-hidden animate-in fade-in slide-in-from-right-4 duration-500">
+                  <div className="absolute top-0 right-0 p-4">
+                    <Trophy size={40} className="text-yellow-500/20" />
+                  </div>
+                  
+                  <div className="text-center">
+                    <div className="inline-block px-4 py-1 bg-pink-500/10 text-pink-500 rounded-full text-xs font-bold mb-4">
+                      {groupName} 出道結果報告
+                    </div>
+                    <div className="text-8xl font-black text-white mb-2 drop-shadow-[0_0_15px_rgba(236,72,153,0.3)]">{result.rank}</div>
+                    <div className="text-xl font-bold text-slate-200 mb-8">{result.title}</div>
+                  </div>
+
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between p-4 bg-slate-950/50 rounded-2xl border border-slate-800">
+                      <div className="flex items-center gap-3">
+                        <Users size={18} className="text-cyan-400" />
+                        <span className="text-sm text-slate-400">實體專輯預估銷量</span>
+                      </div>
+                      <span className="font-mono font-bold">{result.sales} 張</span>
+                    </div>
+                    <div className="flex items-center justify-between p-4 bg-slate-950/50 rounded-2xl border border-slate-800">
+                      <div className="flex items-center gap-3">
+                        <Radio size={18} className="text-purple-400" />
+                        <span className="text-sm text-slate-400">數位串流指數</span>
+                      </div>
+                      <span className="font-mono font-bold">{result.digital} 點</span>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div className="bg-slate-900 border border-dashed border-slate-800 rounded-3xl p-12 flex flex-col items-center justify-center text-center h-[400px]">
+                  <div className="w-16 h-16 bg-slate-800 rounded-full flex items-center justify-center mb-6">
+                    <Info size={32} className="text-slate-600" />
+                  </div>
+                  <h3 className="text-lg font-bold text-slate-400 mb-2">等待企劃啟動</h3>
+                  <p className="text-sm text-slate-600 leading-relaxed">請在左側填寫團體基本資料與預算，<br/>系統將根據當前大數據模擬市場反應。</p>
+                </div>
+              )}
+
+              <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6">
+                <h3 className="font-bold mb-6 flex items-center gap-2 text-sm uppercase tracking-widest text-slate-500">
+                  <TrendingUp size={16} /> 趨勢監控 (Real-time)
+                </h3>
+                <div className="space-y-6">
+                  {CONCEPTS.slice(0, 3).map(c => (
+                    <div key={c.id}>
+                      <div className="flex justify-between text-xs font-bold mb-2">
+                        <span className="text-slate-300">{c.name}</span>
+                        <span className="text-slate-500">{c.trend}%</span>
+                      </div>
+                      <div className="h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
+                        <div className={`h-full bg-gradient-to-r ${c.color} rounded-full`} style={{ width: `${c.trend}%` }}></div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Tab 2: Wiki */}
+        {activeTab === 'wiki' && (
+          <div className="bg-slate-900/50 border border-slate-800 rounded-3xl p-8 backdrop-blur-md min-h-[600px]">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-12">
+              <div>
+                <h2 className="text-2xl font-black flex items-center gap-3">
+                  <BookOpen className="text-green-500" /> 飯圈術語小百科
+                </h2>
+                <p className="text-slate-500 text-sm mt-1">從追星術語到產業運作的核心名詞</p>
+              </div>
+              <div className="relative flex-1 max-w-md">
+                <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-600" size={18} />
+                <input 
+                  type="text" 
+                  placeholder="搜尋關鍵字... (例如: 回歸, 忙內)"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="w-full bg-slate-950 border border-slate-800 rounded-2xl pl-12 pr-6 py-4 focus:ring-2 focus:ring-green-500/50 outline-none transition-all"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {filteredDict.length > 0 ? (
+                filteredDict.map((item, idx) => (
+                  <div key={idx} className="p-6 bg-slate-950 border border-slate-800 rounded-2xl hover:border-green-500/30 transition-all hover:bg-slate-900 group">
+                    <div className="flex items-center justify-between mb-3">
+                      <h4 className="font-black text-green-400 text-lg">{item.term}</h4>
+                      <Heart size={14} className="text-slate-800 group-hover:text-pink-500 transition-colors" />
+                    </div>
+                    <p className="text-slate-400 text-sm leading-relaxed">{item.definition}</p>
+                  </div>
+                ))
+              ) : (
+                <div className="col-span-full py-20 text-center text-slate-600 italic">
+                  查無結果，請試試看其他專業術語。
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Tab 3: Insights */}
+        {activeTab === 'insights' && (
+          <div className="space-y-8 animate-in fade-in duration-700">
+            {/* 世代演進 */}
+            <div className="bg-slate-900/50 border border-slate-800 rounded-3xl p-8 backdrop-blur-md">
+              <h2 className="text-2xl font-black mb-8 flex items-center gap-3">
+                <Star className="text-yellow-500" /> K-pop 世代里程碑
+              </h2>
+              <div className="grid grid-cols-1 gap-4">
+                {GENS.map((g, idx) => (
+                  <div key={idx} className="group p-6 bg-slate-950 border border-slate-800 rounded-2xl flex flex-col md:flex-row gap-6 md:items-center hover:bg-slate-900 transition-colors">
+                    <div className="md:w-32 flex-shrink-0">
+                      <div className="text-xs font-bold text-slate-500 mb-1">{g.years}</div>
+                      <div className="text-2xl font-black text-yellow-500">{g.gen}</div>
+                    </div>
+                    <div className="flex-1">
+                      <div className="text-slate-200 font-bold mb-1">{g.groups}</div>
+                      <div className="text-sm text-slate-500">{g.focus}</div>
+                    </div>
+                    <div className="md:w-10 flex items-center justify-end">
+                      <ChevronRight className="text-slate-800 group-hover:text-yellow-500 transition-colors" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* 現狀分析卡片 */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              {[
+                { label: '全球產值', value: '50億+ USD', color: 'text-emerald-400', icon: DollarSign, desc: '年度核心產值逐年增長' },
+                { label: '實體銷量', value: '1.2億+ 張', color: 'text-blue-400', icon: Music, desc: '2023年全球出口紀錄' },
+                { label: '社群互動', value: '全球#1', color: 'text-pink-400', icon: Users, desc: 'Twitter/TikTok 最活躍話題' },
+                { label: '巡演場次', value: '5,000+', color: 'text-purple-400', icon: Globe, desc: '年度全球大規模演出次數' }
+              ].map((stat, i) => (
+                <div key={i} className="bg-slate-900 border border-slate-800 rounded-3xl p-6 hover:scale-[1.02] transition-transform">
+                  <div className={`p-3 rounded-2xl bg-slate-950 w-fit mb-4 ${stat.color} border border-slate-800`}>
+                    <stat.icon size={20} />
+                  </div>
+                  <div className="text-xs font-bold text-slate-500 mb-1">{stat.label}</div>
+                  <div className={`text-xl font-black mb-2 ${stat.color}`}>{stat.value}</div>
+                  <p className="text-xs text-slate-600 leading-tight">{stat.desc}</p>
+                </div>
+              ))}
+            </div>
+
+            {/* 未來趨勢 */}
+            <div className="bg-gradient-to-r from-indigo-900/20 to-purple-900/20 border border-indigo-500/20 rounded-3xl p-8">
+              <h3 className="text-xl font-bold mb-4 flex items-center gap-2 text-indigo-300">
+                <Info size={18} /> 2024-2025 未來展望
+              </h3>
+              <p className="text-slate-400 text-sm leading-relaxed max-w-3xl">
+                隨著 AI 技術成熟與虛擬偶像（如 PLAVE）的崛起，K-pop 正在進入虛實融合的新紀元。短影音行銷（Challenge）依然是爆紅關鍵，但高品質的「音樂原創性」與「人性化互動」正重新成為粉絲的核心關注點。全球化巡演將從一線城市擴展至更多新興市場。
+              </p>
+            </div>
+          </div>
+        )}
+      </main>
+
+      <footer className="max-w-6xl mx-auto mt-20 text-center pb-12 border-t border-slate-900 pt-10">
+        <div className="flex justify-center gap-4 mb-4">
+          <div className="w-8 h-8 rounded-full bg-slate-900 flex items-center justify-center text-slate-600 hover:text-pink-500 cursor-pointer transition-colors"><Star size={14} /></div>
+          <div className="w-8 h-8 rounded-full bg-slate-900 flex items-center justify-center text-slate-600 hover:text-cyan-500 cursor-pointer transition-colors"><Globe size={14} /></div>
+          <div className="w-8 h-8 rounded-full bg-slate-900 flex items-center justify-center text-slate-600 hover:text-purple-500 cursor-pointer transition-colors"><Music size={14} /></div>
+        </div>
+        <p className="text-slate-600 text-xs font-medium tracking-wide mb-1">
+          &copy; 2024 K-POP INDUSTRY HUB | DESIGNED FOR MASTER PRODUCERS
+        </p>
+        <p className="text-slate-800 text-[10px] uppercase">
+          模擬數據基於當前市場研究模型，僅供娛樂使用。願你的偶像永遠站在舞台頂端！
+        </p>
+      </footer>
+    </div>
+  );
+};
+
+export default App;
